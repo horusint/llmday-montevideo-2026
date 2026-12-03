@@ -407,7 +407,45 @@
             color: #ffffff;
         }
 
+        /* Botonera táctil flotante (Celulares / Tablets) */
+        .mobile-touch-bar {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            display: inline-flex;
+            gap: 6px;
+            z-index: 60;
+        }
+
+        .touch-action-btn {
+            background: rgba(10, 25, 47, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .touch-action-btn.notes-btn {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .touch-action-btn.relax-btn {
+            border-color: var(--pink);
+            color: #fbcfe8;
+        }
+
         @media print {
+            .mobile-touch-bar { display: none !important; }
             html, body, .reveal-viewport, .reveal .slides section {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -416,6 +454,15 @@
     </style>
 </head>
 <body>
+
+<div class="mobile-touch-bar" id="mobile-touch-bar">
+    <button type="button" class="touch-action-btn notes-btn" id="btn-touch-notes" title="Abrir notas del orador">
+        <i class="fa-solid fa-file-lines"></i> Notas
+    </button>
+    <button type="button" class="touch-action-btn relax-btn" id="btn-touch-action" title="Acción de video">
+        <i class="fa-solid fa-play"></i> Video
+    </button>
+</div>
 
 <div class="reveal">
     <div class="slides">
@@ -1233,7 +1280,39 @@
             });
         }
 
-        // Automatic video pausing when changing slides
+        // Botonera táctil contextual para celular (Mobile Touch Bar)
+        var btnTouchNotes = document.getElementById("btn-touch-notes");
+        var btnTouchAction = document.getElementById("btn-touch-action");
+
+        if (btnTouchNotes) {
+            btnTouchNotes.addEventListener("click", function () {
+                if (typeof Reveal !== "undefined") {
+                    var notesPlugin = Reveal.getPlugin("notes");
+                    if (notesPlugin && typeof notesPlugin.open === "function") {
+                        notesPlugin.open();
+                        return;
+                    }
+                }
+                var notesUrl = "https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/speaker-view.html";
+                window.open(notesUrl, "_blank");
+            });
+        }
+
+        if (btnTouchAction) {
+            btnTouchAction.addEventListener("click", function () {
+                if (typeof Reveal === "undefined") return;
+                var idx = Reveal.getIndices();
+                if (idx && idx.h === 0) {
+                    playIntroVideo();
+                } else if (idx && idx.h === 10) {
+                    togglePaloAltoVideo();
+                } else {
+                    Reveal.next();
+                }
+            });
+        }
+
+        // Automatic video pausing & contextual touch updates
         if (typeof Reveal !== "undefined") {
             Reveal.on("slidechanged", function (event) {
                 if (introVideo && event.indexh !== 0 && !introVideo.paused) {
@@ -1243,6 +1322,16 @@
                     paloAltoVideo.pause();
                     if (iconRelax) iconRelax.className = "fa-solid fa-play";
                     if (btnToggleRelax) btnToggleRelax.textContent = " Play Relax MP4";
+                }
+
+                if (btnTouchAction) {
+                    if (event.indexh === 0) {
+                        btnTouchAction.innerHTML = '<i class="fa-solid fa-play"></i> Intro 28s';
+                    } else if (event.indexh === 10) {
+                        btnTouchAction.innerHTML = '<i class="fa-solid fa-robot"></i> Relax MP4';
+                    } else {
+                        btnTouchAction.innerHTML = '<i class="fa-solid fa-chevron-right"></i> Next';
+                    }
                 }
             });
         }
