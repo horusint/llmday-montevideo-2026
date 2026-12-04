@@ -1,4 +1,52 @@
-<!-- ... existing code ... -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Breaking the GenAI Data Pipeline — LLMday Montevideo 2026</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Reveal.js Core & Night Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/night.min.css">
+    <!-- Typography & Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --navy: #0a192f;
+            --card-bg: #112240;
+            --card-alt: #0d1b33;
+            --card-border: #1e3a5f;
+            --code-bg: #060d1c;
+            --rose-dark: #2a1225;
+            --green-dark: #0d2b24;
+            --white: #f8fafc;
+            --gray: #cbd5e1;
+            --muted: #94a3b8;
+            --cyan: #38bdf8;
+            --pink: #ff4081;
+            --green: #34d399;
+        }
+
+        html, body, .reveal-viewport {
+            background-color: var(--navy);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reveal {
+            font-family: 'Inter', sans-serif;
+            color: var(--white);
+        }
+
+        .reveal .slides section {
+            height: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            padding: 36px 56px 42px 56px !important;
+            display: flex !important;
+            flex-direction: column;
+        }
+
         .reveal .slides section.video-slide {
             padding: 0 !important;
             background: #030712;
@@ -64,10 +112,315 @@
             background: rgba(56, 189, 248, 0.3);
         }
 
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: none;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--white);
+            margin: 0;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            margin: 0;
+        }
+
+        .owasp-top-logo {
+            height: 56px;
+            width: auto;
+            object-fit: contain;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            mix-blend-mode: screen;
+        }
+
+        .owasp-fallback-badge {
+            display: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 8px;
+            padding: 6px 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-logo-owasp, .hero-logo-nexus {
+            height: 82px;
+            width: auto;
+            object-fit: contain;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            mix-blend-mode: screen;
+        }
+
+        .slide-title {
+            font-size: 40px !important;
+            line-height: 1.15 !important;
+            margin: 0 0 24px 0 !important;
+            color: var(--white) !important;
+            flex-shrink: 0;
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .row-4-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 28px 30px;
+            box-sizing: border-box;
+        }
+
+        .card.rose {
+            background: var(--rose-dark);
+            border-color: var(--pink);
+        }
+
+        .card.emerald {
+            background: var(--green-dark);
+            border-color: var(--green);
+        }
+
+        .card.cyan-border { border-color: var(--cyan); }
+        .card.pink-border { border-color: var(--pink); }
+        .card.green-border { border-color: var(--green); }
+
+        .clean-list {
+            list-style: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .clean-list li {
+            font-size: 21px;
+            line-height: 1.4;
+            color: var(--gray);
+        }
+
+        .clean-list li b { color: var(--white); }
+
+        .cyan { color: var(--cyan) !important; }
+        .pink { color: var(--pink) !important; }
+        .green { color: var(--green) !important; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .stat-big {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 74px;
+            font-weight: 700;
+            line-height: 1;
+            margin: 0 0 16px 0;
+        }
+
+        .code-panel {
+            background: var(--code-bg);
+            border: 1px solid var(--cyan);
+            border-radius: 12px;
+            padding: 26px 28px;
+            box-sizing: border-box;
+        }
+
+        .code-panel pre {
+            margin: 0 !important;
+            width: 100% !important;
+            box-shadow: none !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 16px !important;
+            line-height: 1.6 !important;
+            color: #e2e8f0 !important;
+            white-space: pre-wrap;
+        }
+
+        .reveal table.dark-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .reveal table.dark-table th {
+            background: var(--card-border);
+            color: var(--cyan);
+            text-align: left;
+            padding: 14px 18px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+        }
+
+        .reveal table.dark-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 18px;
+            color: var(--gray);
+            background: var(--card-bg);
+            vertical-align: middle;
+        }
+
+        .reveal table.dark-table tr:nth-child(even) td {
+            background: var(--card-alt);
+        }
+
+        .qr-box {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            border: 3px solid var(--cyan);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .reveal .slide-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--cyan);
+            background: transparent;
+            bottom: 14px;
+            right: 20px;
+        }
+
+        .reveal .progress {
+            color: var(--cyan);
+            height: 4px;
+        }
+
+        /* Slide 10 Palo Alto Widget */
+        .palo-alto-widget {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: rgba(17, 34, 64, 0.85);
+            border: 1px solid rgba(255, 64, 129, 0.5);
+            border-radius: 12px;
+            padding: 8px 16px;
+            margin-bottom: 14px;
+        }
+
+        .palo-alto-thumb {
+            width: 120px;
+            height: 68px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--pink);
+            background: #000;
+            cursor: pointer;
+        }
+
+        .btn-play-relax {
+            background: rgba(255, 64, 129, 0.2);
+            border: 1px solid var(--pink);
+            color: #fbcfe8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-play-relax:hover {
+            background: var(--pink);
+            color: #ffffff;
+        }
+
+        /* Slide 18 YouTube Buttons & Modal */
+        .btn-yt-track {
+            background: rgba(255, 64, 129, 0.18);
+            border: 1px solid var(--pink);
+            color: #fbcfe8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 8px;
+            padding: 9px 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-yt-track:hover {
+            background: var(--pink);
+            color: #ffffff;
+        }
+
+        .btn-yt-track.secondary {
+            border-color: var(--cyan);
+            color: #e0f2fe;
+            background: rgba(56, 189, 248, 0.14);
+        }
+
+        .btn-yt-track.secondary:hover {
+            background: var(--cyan);
+            color: #061326;
+        }
+
         .yt-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(3, 7, 18, 0.92);
+            background: rgba(3, 7, 18, 0.94);
             z-index: 120;
             display: none;
             align-items: center;
@@ -101,7 +454,7 @@
             top: 16px;
             right: 20px;
             z-index: 130;
-            background: rgba(17, 34, 64, 0.9);
+            background: rgba(17, 34, 64, 0.92);
             border: 1px solid var(--pink);
             color: var(--white);
             font-family: 'JetBrains Mono', monospace;
@@ -116,8 +469,128 @@
             background: var(--pink);
         }
 
-        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
-<!-- ... existing code ... -->
+        /* Floating Touch Bar for Mobile & Tablet */
+        .mobile-touch-bar {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            display: inline-flex;
+            gap: 6px;
+            z-index: 60;
+        }
+
+        .touch-action-btn {
+            background: rgba(10, 25, 47, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .touch-action-btn.notes-btn {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .touch-action-btn.action-btn {
+            border-color: var(--pink);
+            color: #fbcfe8;
+        }
+
+        /* Built-in Mobile Notes Drawer (works without popups on Chrome/Safari mobile) */
+        .notes-drawer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            max-height: 48vh;
+            background: rgba(6, 13, 28, 0.96);
+            border-top: 2px solid var(--cyan);
+            z-index: 110;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .notes-drawer.open {
+            display: flex;
+        }
+
+        .notes-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: #0d1b33;
+            border-bottom: 1px solid var(--card-border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--cyan);
+        }
+
+        .notes-drawer-body {
+            padding: 14px 18px 20px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        .notes-drawer-body p {
+            margin: 0 0 10px 0;
+        }
+
+        .notes-drawer-close {
+            background: transparent;
+            border: 1px solid var(--pink);
+            color: #fbcfe8;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+        }
+
+        @media print {
+            .mobile-touch-bar, .notes-drawer, .yt-modal-backdrop { display: none !important; }
+            html, body, .reveal-viewport, .reveal .slides section {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mobile-touch-bar" id="mobile-touch-bar">
+    <button type="button" class="touch-action-btn notes-btn" id="btn-touch-notes" title="Mostrar notas del orador">
+        <i class="fa-solid fa-file-lines"></i> Notas
+    </button>
+    <button type="button" class="touch-action-btn action-btn" id="btn-touch-action" title="Acción contextual">
+        <i class="fa-solid fa-play"></i> Intro 28s
+    </button>
+</div>
+
+<div class="notes-drawer" id="notes-drawer" aria-hidden="true">
+    <div class="notes-drawer-header">
+        <span id="notes-drawer-title">SPEAKER NOTES · SLIDE 0</span>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <span id="notes-timer" style="color:var(--green);">00:00</span>
+            <button type="button" class="notes-drawer-close" id="btn-close-notes">Cerrar</button>
+        </div>
+    </div>
+    <div class="notes-drawer-body" id="notes-drawer-body"></div>
+</div>
+
 <div class="reveal">
     <div class="slides">
 
@@ -139,15 +612,677 @@
             </div>
 
             <aside class="notes">
-                <p><strong>[00:00 – 00:35 | MAIN STAGE INTRO (28s)]</strong></p>
-                <p>Click or press P to launch the 28s intro video. Auto-advances to Slide 1 on end.</p>
-                <p>Transition line: "Trust no one — not even the model. That is not just a song; that is OWASP's rule for 2026."</p>
+                <p><strong>[00:00 – 00:35 | SLIDE 0 · INTRO MUSICAL (28s)]</strong></p>
+                <p>Apretá P, tocá la pantalla o usá el botón "Intro 28s". Al terminar pasa solo a la Slide 1.</p>
+                <p><strong>EN:</strong> Trust no one... // not even the model.<br>
+                <span style="color:#38bdf8;">ES: Trast nóu uan... // not íven de módel.</span></p>
+                <p><strong>EN:</strong> That is not just a song. // That is OWASP's rule for 2026.<br>
+                <span style="color:#38bdf8;">ES: Dat is not yast e song. // Dat is Óuaspz rul for tuenti-tuenti-siks.</span></p>
             </aside>
         </section>
 
         <!-- SLIDE 1: TITLE -->
-<!-- ... existing code ... -->
-            <p class="mono cyan" style="font-size: 17px; font-weight: 700; margin: 0 0 10px 0;">
+        <section style="justify-content: space-between; padding: 48px 64px !important;">
+            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                <img class="owasp-logo-img hero-logo-owasp"
+                     src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png"
+                     alt="OWASP GenAI Security Project"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI Security Project</span>
+                <img class="nexus-logo-img hero-logo-nexus"
+                     src="./logo_nexus.png"
+                     alt="Nexus Cyber Academy"
+                     onerror="this.style.display='none';">
+            </div>
+
+            <div style="display:flex; flex-direction:column; justify-content:center;">
+                <p class="eyebrow" style="margin-bottom: 14px; font-size: 15px;">
+                    LLMDAY MONTEVIDEO · DECEMBER 5, 2026
+                </p>
+                <h1 style="font-size: 58px; line-height: 1.08; margin-bottom: 18px; max-width: 980px;">
+                    Breaking the GenAI Data Pipeline
+                </h1>
+                <p style="font-size: 24px; color: var(--gray); margin: 0 0 26px 0; max-width: 860px;">
+                    Architectural Security and AI-DSPM with OWASP (2026 Edition)
+                </p>
+                <div style="width: 76px; height: 4px; background: var(--pink); border-radius: 2px;"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; width:100%;">
+                <div>
+                    <p style="font-size: 24px; font-weight: 700; color: #ffffff; margin: 0;">Martín Rojas (@Horusint)</p>
+                    <p style="font-size: 18px; color: var(--cyan); margin: 4px 0 0 0;">Cybersecurity Specialist &amp; Auditor · OWASP Buenos Aires Leader</p>
+                </div>
+                <p class="mono" style="font-size: 13px; color: var(--muted); margin: 0;">
+                    LLM TOP 10 (AUG 2026) · DSGAI v2.0 (NOV 2026)
+                </p>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[00:35 – 01:30 | SLIDE 1 · HOOK]</strong></p>
+                <p><strong>EN:</strong> Raise your hand // if you have ever fixed a SQL Injection.<br>
+                <span style="color:#38bdf8;">ES: Reis yor jand // if yu éver fikst e síkuel inyékshon.</span></p>
+                <p><strong>EN:</strong> Almost everyone. // We separated the control plane from the data plane with safe queries.<br>
+                <span style="color:#38bdf8;">ES: Ólmoust évriuan. // Güi sépareited de kontról plein from de déita plein güid seif kuíris.</span></p>
+                <p><strong>EN:</strong> Today, we ship autonomous LLM pipelines on an architecture where that separation DOES NOT exist.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 2: WHO AM I -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Speaker Profile</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Martín Rojas (@Horusint)</h2>
+            <div class="slide-body">
+                <div style="display:grid; grid-template-columns: 1.35fr 0.85fr; gap: 44px; align-items: center;">
+                    <div>
+                        <ul class="clean-list">
+                            <li><b class="cyan">20+ Years:</b> Enterprise infrastructure and data security architecture.</li>
+                            <li><b class="cyan">OWASP Leader:</b> Buenos Aires Chapter driving GenAI standards.</li>
+                            <li><b class="cyan">Lead Auditor:</b> ISO/IEC 27001 and LGPD compliance.</li>
+                            <li><b class="cyan">Community:</b> Co-Founder at Nexus Cyber Academy and ISOC LATAM.</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding: 26px 28px;">
+                        <p class="eyebrow" style="margin-bottom: 14px;">SCAN TO CONNECT</p>
+                        <div class="qr-box" style="margin-bottom: 16px;">
+                            <svg viewBox="0 0 29 29" width="180" height="180" style="display:block; shape-rendering:crispEdges;" aria-label="LinkedIn QR Code">
+                                <rect width="29" height="29" fill="#ffffff"></rect>
+                                <path fill="#0a192f" d="M0 0h7v1h-7zM10 0h1v1h-1zM15 0h1v1h-1zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM13 1h3v1h-3zM18 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM14 2h3v1h-3zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h4v1h-4zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM15 5h5v1h-5zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM13 7h3v1h-3zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h3v1h-3zM4 8h5v1h-5zM12 8h2v1h-2zM16 8h7v1h-7zM26 8h1v1h-1zM1 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h2v1h-2zM16 9h1v1h-1zM21 9h2v1h-2zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h4v1h-4zM17 10h1v1h-1zM20 10h2v1h-2zM26 10h3v1h-3zM2 11h4v1h-4zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h4v1h-4zM20 11h2v1h-2zM24 11h1v1h-1zM27 11h1v1h-1zM0 12h3v1h-3zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h4v1h-4zM25 12h1v1h-1zM27 12h2v1h-2zM2 13h2v1h-2zM7 13h1v1h-1zM10 13h2v1h-2zM16 13h1v1h-1zM20 13h4v1h-4zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM1 15h2v1h-2zM5 15h1v1h-1zM9 15h3v1h-3zM17 15h3v1h-3zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h3v1h-3zM12 16h1v1h-1zM17 16h1v1h-1zM19 16h5v1h-5zM25 16h1v1h-1zM27 16h2v1h-2zM1 17h2v1h-2zM5 17h1v1h-1zM8 17h6v1h-6zM16 17h1v1h-1zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM3 18h5v1h-5zM10 18h3v1h-3zM14 18h1v1h-1zM17 18h1v1h-1zM20 18h2v1h-2zM23 18h1v1h-1zM27 18h2v1h-2zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM12 19h4v1h-4zM17 19h1v1h-1zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h3v1h-3zM8 20h2v1h-2zM11 20h1v1h-1zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h5v1h-5zM8 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM16 22h2v1h-2zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h4v1h-4zM17 23h2v1h-2zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM12 24h1v1h-1zM15 24h3v1h-3zM20 24h5v1h-5zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h5v1h-5zM16 25h3v1h-3zM24 25h1v1h-1zM26 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM17 26h4v1h-4zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h3v1h-3zM16 27h2v1h-2zM19 27h4v1h-4zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h2v1h-2zM14 28h4v1h-4zM19 28h3v1h-3zM23 28h3v1h-3zM27 28h2v1h-2z"></path>
+                            </svg>
+                        </div>
+                        <p class="mono cyan" style="font-size: 17px; font-weight: 700; margin: 0 0 6px 0;">linkedin.com/in/rojasmartin</p>
+                        <p style="font-size: 15px; color: var(--gray); margin: 0;">martin.rojas@owasp.org</p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[01:30 – 02:15 | SLIDE 2 · CREDIBILITY]</strong></p>
+                <p>Over 20 years in Linux and enterprise data infrastructure. OWASP Buenos Aires Chapter Leader. I do not trust magic black boxes — real security must be deterministic.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 3: 2026 REALITY CHECK -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">OWASP GenAI 2026 Evidence</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Why GenAI Security Just Shifted</h2>
+            <div class="slide-body">
+                <div class="row-3">
+                    <div class="card fragment fade-up" style="text-align:center; padding: 38px 24px;">
+                        <p class="stat-big cyan">7,714</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">Real-World Incidents</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0;">LLM Top 10 (Aug 2026) · Agency #3</p>
+                    </div>
+                    <div class="card fragment fade-up" style="text-align:center; padding: 38px 24px;">
+                        <p class="stat-big pink">7.8x</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">Harness Variance</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0;">Exploit Gen Phase 2 (Oct 2026)</p>
+                    </div>
+                    <div class="card fragment fade-up" style="text-align:center; padding: 38px 24px;">
+                        <p class="stat-big green">v2.0</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">DSGAI Best Practices</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0;">6 Principles · 12 Patterns (Nov 2026)</p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[02:15 – 03:45 | SLIDE 3 · 2026 EVIDENCE]</strong></p>
+                <p>1) Aug 2026 LLM Top 10 validated against 7,714 incidents (Agency #3). 2) Oct Exploit Gen Phase 2: harness drives 7.8x more variance than the model. 3) Nov 2026: DSGAI Best Practices v2.0.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 4: CORE THESIS -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Architectural Mandate</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <div class="slide-body" style="padding: 0 42px;">
+                <i class="fa-solid fa-quote-left cyan" style="font-size: 52px; margin-bottom: 24px;"></i>
+                <blockquote style="background:none; border:none; box-shadow:none; width:100%; padding:0; margin:0 0 28px 0; font-style:normal; font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:700; color:var(--white); line-height:1.25;">
+                    Stop trying to build a model that cannot be fooled. Build the system around it so when it is fooled—and it will be—nothing important breaks.
+                </blockquote>
+                <p class="pink" style="font-size: 21px; font-weight: 700; margin: 0;">
+                    — OWASP Top 10 for LLM Applications (2026)
+                </p>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[03:45 – 04:30 | SLIDE 4 · CORE THESIS]</strong></p>
+                <p>Read slowly: Stop trying to build a model that cannot be fooled. Build the system around it so when it is fooled — and it WILL be — nothing important breaks.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 5: THE FLAT NAMESPACE -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Root Flaw · CWE-1427 / CWE-349</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">The Flat Namespace Dilemma</h2>
+            <div class="slide-body">
+                <div class="row-2">
+                    <div class="card">
+                        <h3 class="cyan" style="font-size: 26px; margin-bottom: 20px;">Traditional IT</h3>
+                        <ul class="clean-list">
+                            <li><b>Isolated Planes:</b> Strict code and data separation.</li>
+                            <li><b>Prepared SQL:</b> Deterministic parser boundaries.</li>
+                            <li><b>Enforced ACLs:</b> Row-level database identity.</li>
+                        </ul>
+                    </div>
+                    <div class="card rose fragment fade-up">
+                        <h3 class="pink" style="font-size: 26px; margin-bottom: 20px;">GenAI Context Window</h3>
+                        <ul class="clean-list">
+                            <li><b>Token Pooling:</b> System prompt, RAG, and user input merge.</li>
+                            <li><b>Zero Internal ACLs:</b> No parameterized query equivalent.</li>
+                            <li><b>Mandate:</b> Enforce trust before and after inference.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[04:30 – 06:00 | SLIDE 5 · THE FLAT NAMESPACE]</strong></p>
+                <p>System prompts, RAG chunks, MCP outputs, and untrusted user inputs merge into one token stream with zero internal ACLs. Telling an LLM "never leak secrets" is just a wish.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 6: THE COPY PROBLEM -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">DSGAI Best Practices v2.0</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">The Copy Problem in AI Pipelines</h2>
+            <div class="slide-body">
+                <div class="row-3">
+                    <div class="card" style="text-align:center; padding: 36px 24px;">
+                        <i class="fa-solid fa-database cyan" style="font-size: 46px; margin-bottom: 18px;"></i>
+                        <h3 style="font-size: 24px; margin-bottom: 12px;">Source Systems</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0;">Enforce schemas and row-level ACLs.</p>
+                    </div>
+                    <div class="card fragment fade-up" style="text-align:center; padding: 36px 24px;">
+                        <i class="fa-solid fa-clone pink" style="font-size: 46px; margin-bottom: 18px;"></i>
+                        <h3 style="font-size: 24px; margin-bottom: 12px;">Derived Copies</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0;">Chunks, vectors, and caches lose ACLs.</p>
+                    </div>
+                    <div class="card fragment fade-up" style="text-align:center; padding: 36px 24px;">
+                        <i class="fa-solid fa-trash-can green" style="font-size: 46px; margin-bottom: 18px;"></i>
+                        <h3 style="font-size: 24px; margin-bottom: 12px;">Broken Erasure</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0;">Orphan embeddings violate GDPR compliance.</p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[06:00 – 07:15 | SLIDE 6 · THE COPY PROBLEM]</strong></p>
+                <p>AI systems make copies. Sensitivity carries over to chunks, vectors, and caches, but row-level ACLs disappear. Deleting source rows while leaving orphan embeddings violates GDPR.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 7: TRUST BOUNDARIES B1-B4 -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Threat Modeling · Red Teaming Phase 3</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">GenAI Trust Boundaries (B1 – B4)</h2>
+            <div class="slide-body">
+                <div class="row-4-flow">
+                    <div class="card" style="flex:1; padding: 24px;">
+                        <p class="eyebrow cyan" style="margin-bottom: 10px;">B1 · INGRESS</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">User &rarr; App</h3>
+                        <p style="font-size: 17px; color: var(--gray); margin: 0;">AuthN, token caps, Unicode strip.</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-right cyan" style="font-size: 22px;"></i>
+                    <div class="card" style="flex:1; padding: 24px;">
+                        <p class="eyebrow cyan" style="margin-bottom: 10px;">B2 · RETRIEVAL</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">App &rarr; RAG</h3>
+                        <p style="font-size: 17px; color: var(--gray); margin: 0;">Tenant namespaces, ACL pre-query.</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-right cyan" style="font-size: 22px;"></i>
+                    <div class="card" style="flex:1; padding: 24px;">
+                        <p class="eyebrow pink" style="margin-bottom: 10px;">B3 · INFERENCE</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">App &rarr; Model</h3>
+                        <p style="font-size: 17px; color: var(--gray); margin: 0;">Context cap, enforced no-train.</p>
+                    </div>
+                    <i class="fa-solid fa-arrow-right cyan" style="font-size: 22px;"></i>
+                    <div class="card" style="flex:1; padding: 24px;">
+                        <p class="eyebrow green" style="margin-bottom: 10px;">B4 · EGRESS</p>
+                        <h3 style="font-size: 22px; margin-bottom: 10px;">Model &rarr; Tools</h3>
+                        <p style="font-size: 17px; color: var(--gray); margin: 0;">Redact-before-log, HITL gates.</p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[07:15 – 08:15 | SLIDE 7 · TRUST BOUNDARIES]</strong></p>
+                <p>Four trust boundaries: B1 User to App, B2 App to RAG, B3 App to Model, B4 Model to Tools/Logs. Every hop is a trust transition.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 8: EXPLOIT 1 — LEAKAGE & SIDE CHANNELS -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 1 · DSGAI-01 / LLM02</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Leakage, Traces &amp; Side Channels</h2>
+            <div class="slide-body">
+                <div class="card" style="padding: 36px 40px;">
+                    <ul class="clean-list" style="gap: 22px;">
+                        <li class="fragment" style="font-size: 23px;"><b class="pink">Upstream Oversharing:</b> Legacy drive permissions feed confidential docs into RAG.</li>
+                        <li class="fragment" style="font-size: 23px;"><b class="pink">Reasoning Traces:</b> Sanitized answers paired with raw PII inside thinking logs.</li>
+                        <li class="fragment" style="font-size: 23px;"><b class="pink">Whisper Leak:</b> &gt;98% topic inference over encrypted TLS streams.</li>
+                        <li class="fragment" style="font-size: 23px;"><b class="pink">Covert Runtime Egress:</b> Silent DNS exfiltration from code-execution sandboxes.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[08:15 – 09:45 | SLIDE 8 · EXPLOIT 1 — LEAKAGE]</strong></p>
+                <p>Upstream oversharing, raw PII in reasoning traces, Whisper Leak (&gt;98% over TLS), and silent DNS egress. Regex on the chat box will not save you.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 9: EXPLOIT 2 — VECTOR STORES -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 2 · DSGAI-13 / LLM09</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Vector Store Compromise &amp; Probing</h2>
+            <div class="slide-body">
+                <div class="row-2">
+                    <div class="card rose">
+                        <h3 class="pink" style="font-size: 26px; margin-bottom: 20px;">Weak Post-Filtering</h3>
+                        <ul class="clean-list">
+                            <li><b>Shared Index:</b> Similarity search runs before ACLs.</li>
+                            <li><b>Timing Leaks:</b> Probing reveals other tenants' topics.</li>
+                            <li><b>CVSS 9.3 Bugs:</b> Milvus CVE-2025-64513, RAGFlow CVE-2025-69286.</li>
+                        </ul>
+                    </div>
+                    <div class="card emerald fragment fade-up">
+                        <h3 class="green" style="font-size: 26px; margin-bottom: 20px;">Strong Multi-Tenancy (v2.0)</h3>
+                        <ul class="clean-list">
+                            <li><b>Pre-Retrieval ACL:</b> Scope tenant inside index query.</li>
+                            <li><b>Physical Isolation:</b> Dedicated indexes for regulated tiers.</li>
+                            <li><b>Separate KMS:</b> Encrypt vectors at rest independently.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[09:45 – 11:15 | SLIDE 9 · EXPLOIT 2 — VECTOR STORES]</strong></p>
+                <p>Post-filtering leaks via score/timing probing plus CVSS 9.3 bypasses in Milvus and RAGFlow. Fix: pre-retrieval ACLs inside the index query and separate KMS keys.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 10: EXPLOIT 3 — EMBEDDING INVERSION (WITH PALO ALTO MP4) -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 3 · DSGAI-18 / LLM09</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Semantic Embedding Inversion</h2>
+            <div class="slide-body" style="align-items:center; text-align:center;">
+                <div class="palo-alto-widget">
+                    <video id="palo-alto-video" class="palo-alto-thumb" preload="metadata" playsinline src="./20261127_203518.mp4" title="Click to play / pause video"></video>
+                    <div style="text-align:left;">
+                        <p class="mono pink" style="font-size: 14px; font-weight: 700; margin: 0 0 4px 0;">
+                            "Relax... calm down now... don't stress... take it easy..."
+                        </p>
+                        <p style="font-size: 12px; color: var(--muted); margin: 0;">
+                            Live Sample · Press <b>R</b> or click Play
+                        </p>
+                    </div>
+                    <button type="button" class="btn-play-relax" id="btn-toggle-relax">
+                        <i class="fa-solid fa-play"></i> <span>Play Relax MP4</span>
+                    </button>
+                </div>
+
+                <p style="font-family:'Space Grotesk',sans-serif; font-size:110px; font-weight:700; color:var(--pink); margin:0; line-height:1;">
+                    92%
+                </p>
+                <p style="font-size: 25px; font-weight: 700; color: var(--white); margin: 14px 0 10px 0;">
+                    Exact text reconstruction from stolen vectors (Vec2Text)
+                </p>
+                <p style="font-size: 19px; color: var(--gray); max-width: 860px; margin: 0; line-height: 1.45;">
+                    Zero-shot attacks (ZSInvert, Zero2Text) invert embeddings without encoder access—making vector leaks a GDPR Art. 33 breach.
+                </p>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[11:15 – 12:45 | SLIDE 10 · EXPLOIT 3 — EMBEDDING INVERSION]</strong></p>
+                <p>Apretá R o tocá "Relax MP4". Esperá que hable el muñeco y tirás: "A hash destroys meaning. An embedding is engineered to PRESERVE it. 92% reconstruction with Vec2Text."</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 11: EXPLOIT 4 — GPU KV-CACHE BLEEDING -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 4 · DSGAI-11</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">GPU Memory &amp; Cache Bleeding</h2>
+            <div class="slide-body">
+                <div class="row-2">
+                    <div class="card pink-border" style="padding: 36px;">
+                        <i class="fa-solid fa-microchip pink" style="font-size: 38px; margin-bottom: 18px;"></i>
+                        <h3 style="font-size: 26px; margin-bottom: 14px;">Shared GPU KV-Cache</h3>
+                        <p style="font-size: 20px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            Cross-tenant prompt leaks in shared GPU prefix memory (NDSS 2025). Partition KV caches for regulated workloads.
+                        </p>
+                    </div>
+                    <div class="card cyan-border fragment fade-up" style="padding: 36px;">
+                        <i class="fa-solid fa-biohazard cyan" style="font-size: 38px; margin-bottom: 18px;"></i>
+                        <h3 style="font-size: 26px; margin-bottom: 14px;">Semantic Cache Poisoning</h3>
+                        <p style="font-size: 20px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            Cosine-threshold collisions across AWS, Azure, and Alibaba cloud caches (NDSS 2026). Key caches by <span class="mono cyan">(tenant_id, role_hash)</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[12:45 – 14:15 | SLIDE 11 · EXPLOIT 4 — GPU KV-CACHE]</strong></p>
+                <p>Shared GPU KV caches leak prompts across tenants. Semantic caches collide on cosine thresholds. Partition KV caches and key caches by tenant_id + role_hash.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 12: EXPLOIT 5 — TELEMETRY BLACK HOLE -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 5 · DSGAI-14 / LLM02</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">The Telemetry Black Hole</h2>
+            <div class="slide-body">
+                <div style="display:grid; grid-template-columns: 0.9fr 1.1fr; gap: 38px; align-items: center;">
+                    <div>
+                        <ul class="clean-list" style="gap: 20px;">
+                            <li><b class="cyan">Default Verbosity:</b> APM tools log raw prompts and RAG chunks.</li>
+                            <li><b class="cyan">Real Precedent:</b> Exposed ClickHouse leaked 1M+ rows and keys.</li>
+                            <li><b class="green">Fix:</b> Enforce deterministic redact-before-log interceptors.</li>
+                        </ul>
+                    </div>
+                    <div class="code-panel">
+<pre><span style="color:#64748b;"># OpenTelemetry Masking Interceptor</span>
+<span style="color:#38bdf8;">def</span> <span style="color:#f59e0b;">redact_before_log</span>(span):
+    span.prompt = ner_scrub_pii(span.prompt)
+    span.reasoning = scrub_secrets(span.reasoning)
+    span.tool_args = drop_tokens(span.tool_args)
+    <span style="color:#ff4081;">return</span> otel_exporter.emit(
+        trace_id=span.id,
+        metrics=span.token_cost_meta
+    )</pre>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[14:15 – 15:45 | SLIDE 12 · EXPLOIT 5 — TELEMETRY]</strong></p>
+                <p>APM tools log raw prompts and RAG chunks by default. Scrub PII, secrets, and tokens deterministically BEFORE telemetry leaves your VPC.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 13: EXPLOIT 6 — NHI ESCALATION & RULE OF TWO -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 6 · DSGAI-02 / LLM03 (#3)</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">NHI Escalation &amp; The Rule of Two</h2>
+            <div class="slide-body" style="gap: 24px;">
+                <table class="dark-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 26%;">2026 Incident</th>
+                            <th style="width: 17%;">Severity</th>
+                            <th>Confused Deputy Kill Chain</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b style="color:var(--white);">Supabase MCP Dump</b></td>
+                            <td class="pink" style="font-weight:700;">Critical</td>
+                            <td>Poisoned ticket read under <span class="mono">service_role</span> dumps SQL DB.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">EchoLeak (M365)</b></td>
+                            <td class="pink" style="font-weight:700;">CVSS 9.3</td>
+                            <td>Zero-click exfil via allowlisted Markdown image proxy.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">ForcedLeak (CRM)</b></td>
+                            <td class="pink" style="font-weight:700;">CVSS 9.4</td>
+                            <td>Poisoned Web-to-Lead exfiltrates Agentforce scope.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="cyan" style="font-size: 20px; font-weight: 700; margin: 4px 0 0 0;">
+                    Rule of Two: Never combine Untrusted Input + Private Data + External Egress without HITL.
+                </p>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[15:45 – 17:30 | SLIDE 13 · EXPLOIT 6 — NHI &amp; RULE OF TWO]</strong></p>
+                <p>Supabase MCP dump, EchoLeak (CVSS 9.3), ForcedLeak (CVSS 9.4). Fix: ephemeral task-scoped NHI tokens and the Rule of Two with human approval.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 14: EXPLOIT 7 — DOW, POISONING & GHOST SUMMARIES -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">Exploit 7 · DSGAI-15 / 17 / 21</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">DoW, Poisoning &amp; Ghost Summaries</h2>
+            <div class="slide-body">
+                <div class="row-3">
+                    <div class="card fragment fade-up">
+                        <h3 class="cyan" style="font-size: 23px; margin-bottom: 14px;">Denial of Wallet</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            Infinite reasoning loops (ThinkTrap) &amp; MCP fan-out (Clawdrain) drain cloud budgets.
+                        </p>
+                    </div>
+                    <div class="card fragment fade-up">
+                        <h3 class="pink" style="font-size: 23px; margin-bottom: 14px;">PoisonedRAG</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            Just five poisoned documents in millions reach 90% attack success.
+                        </p>
+                    </div>
+                    <div class="card fragment fade-up">
+                        <h3 class="green" style="font-size: 23px; margin-bottom: 14px;">Derived FAQ Trap</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            Background summaries resurrect deleted payloads (12/12 queries).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[17:30 – 19:00 | SLIDE 14 · EXPLOIT 7]</strong></p>
+                <p>ThinkTrap / Clawdrain DoW, PoisonedRAG (5 docs = 90% success, grounded != true), and Derived FAQ Trap resurrecting deleted payloads.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 15: AI-DSPM MANDATE -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">DSGAI Best Practices v2.0 · Part 1</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">The Operational Mandate: AI-DSPM</h2>
+            <div class="slide-body">
+                <div class="row-2" style="align-items: center;">
+                    <div class="card cyan-border" style="padding: 36px;">
+                        <p class="eyebrow" style="margin-bottom: 12px;">CONVERGENCE FORMULA</p>
+                        <h3 style="font-size: 32px; margin-bottom: 16px;">DSPM + AI-SPM = AI-DSPM</h3>
+                        <p style="font-size: 19px; color: var(--gray); margin: 0; line-height: 1.45;">
+                            13 operational capabilities governing models, MCP tools, and every derived vector copy across the enterprise.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 25px; margin-bottom: 18px;">6 Core Principles (v2.0)</h3>
+                        <ul class="clean-list" style="gap: 14px;">
+                            <li style="font-size: 19px;"><b class="cyan">1. Minimization:</b> Collect and expose only task-required fields.</li>
+                            <li style="font-size: 19px;"><b class="cyan">2. Isolation:</b> Enforce tenant &amp; trust-tier boundaries.</li>
+                            <li style="font-size: 19px;"><b class="cyan">3. Lifecycle &amp; 4. Integrity:</b> Govern lineage, retention, and provenance.</li>
+                            <li style="font-size: 19px;"><b class="cyan">5. Continuous Monitoring:</b> Detect drift, probing, and fan-out.</li>
+                            <li style="font-size: 19px;"><b class="pink">6. No Implicit Trust:</b> Never rely on the model as a firewall.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[19:00 – 20:45 | SLIDE 15 · AI-DSPM MANDATE]</strong></p>
+                <p>DSPM + AI-SPM = AI-DSPM across 13 capabilities and 6 principles. #6: No Implicit Trust in the Model. Build inventory before buying tools.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 16: 6-LAYER REFERENCE BLUEPRINT -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">DSGAI v2.0 Parts 2 &amp; 3 · 12 Reusable Patterns</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">AI-DSPM 6-Layer Reference Blueprint</h2>
+            <div class="slide-body">
+                <table class="dark-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 27%;">Pipeline Layer</th>
+                            <th>Deterministic Peripheral Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b style="color:var(--white);">1. Governed Ingress</b></td>
+                            <td>AuthN/AuthZ, pre-flight token caps, Unicode normalization.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">2. Source &amp; Lineage</b></td>
+                            <td>Signed CycloneDX AI-BOM, metadata tags, field allowlists.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">3. Vector &amp; RAG</b></td>
+                            <td>ACL-before-similarity, tenant namespaces, separate KMS keys.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">4. Model &amp; Policy</b></td>
+                            <td>Strict JSON schemas, zero prompt secrets, Rule of Two PDP.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">5. Telemetry</b></td>
+                            <td>Redact-before-log, scrubbed reasoning traces, short TTLs.</td>
+                        </tr>
+                        <tr>
+                            <td><b style="color:var(--white);">6. Resilience &amp; DR</b></td>
+                            <td>Full-Chain Erasure, semantic k-NN restore, hard spend caps.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[20:45 – 22:30 | SLIDE 16 · 6-LAYER BLUEPRINT]</strong></p>
+                <p>Pull out your phones and snap this slide. Not a single load-bearing control relies on asking the LLM to behave.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 17: 90 / 180 / 365-DAY ROLLOUT -->
+        <section>
+            <div class="top-bar">
+                <p class="eyebrow">DSGAI v2.0 Rollout Sequencing</p>
+                <img class="owasp-logo-img owasp-top-logo" src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png" alt="OWASP GenAI" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <span class="owasp-fallback-badge">OWASP GenAI</span>
+            </div>
+            <h2 class="slide-title">Operational Checklist: 90 / 180 / 365</h2>
+            <div class="slide-body">
+                <div style="display:flex; align-items:stretch; gap:18px; width:100%;">
+                    <div class="card cyan-border fragment fade-up" style="flex:1;">
+                        <p class="eyebrow cyan" style="margin-bottom: 10px;">DAYS 1 – 90 (QUICK WINS)</p>
+                        <h3 style="font-size: 23px; margin-bottom: 14px;">Stop Bleeding</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0; line-height: 1.5;">
+                            Inventory AI copies, deploy redact-before-log, block Markdown auto-fetch, enforce pre-retrieval ACLs.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center;"><i class="fa-solid fa-chevron-right cyan" style="font-size: 22px;"></i></div>
+                    <div class="card pink-border fragment fade-up" style="flex:1;">
+                        <p class="eyebrow pink" style="margin-bottom: 10px;">DAYS 91 – 180</p>
+                        <h3 style="font-size: 23px; margin-bottom: 14px;">Tame Agency</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0; line-height: 1.5;">
+                            Deploy ephemeral NHI tokens, Rule of Two, hard spending caps, and signed CycloneDX AI-BOMs.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center;"><i class="fa-solid fa-chevron-right cyan" style="font-size: 22px;"></i></div>
+                    <div class="card green-border fragment fade-up" style="flex:1;">
+                        <p class="eyebrow green" style="margin-bottom: 10px;">DAYS 181 – 365</p>
+                        <h3 style="font-size: 23px; margin-bottom: 14px;">Prove Resilience</h3>
+                        <p style="font-size: 18px; color: var(--gray); margin: 0; line-height: 1.5;">
+                            Automate Full-Chain Erasure, semantic DR drills, and adaptive Red Teaming (Rule of Three).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="notes">
+                <p><strong>[22:30 – 24:30 | SLIDE 17 · ROLLOUT]</strong></p>
+                <p>Days 1–90: inventory, redact-before-log, pre-retrieval ACLs. Days 91–180: ephemeral NHI, Rule of Two, spend caps, AI-BOMs. Days 181–365: Full-Chain Erasure, semantic DR, Red Teaming.</p>
+            </aside>
+        </section>
+
+        <!-- SLIDE 18: CLOSING & Q&A -->
+        <section style="justify-content:center; align-items:center; text-align:center; padding:44px 64px !important;">
+            <div style="display:flex; justify-content:center; align-items:center; gap:44px; margin-bottom:18px;">
+                <img class="owasp-logo-img hero-logo-owasp" style="height:64px;"
+                     src="./GenAI%20Security%20Project-StackLogoWebsite-ForLargeUse-White.png"
+                     alt="OWASP GenAI Security Project"
+                     onerror="this.style.display='none';">
+                <img class="nexus-logo-img hero-logo-nexus" style="height:60px;"
+                     src="./logo_nexus.png"
+                     alt="Nexus Cyber Academy"
+                     onerror="this.style.display='none';">
+            </div>
+
+            <h2 style="font-size: 50px; margin-bottom: 10px;">Thank You, Montevideo!</h2>
+            <p style="font-size: 19px; color: var(--gray); max-width: 880px; margin: 0 0 18px 0;">
+                Context is the new attack surface &middot; NHI is the new perimeter &middot; Govern data before it becomes a vector
+            </p>
+
+            <div class="qr-box" style="margin-bottom: 14px; padding: 10px;">
+                <svg viewBox="0 0 29 29" width="136" height="136" style="display:block; shape-rendering:crispEdges;" aria-label="LinkedIn QR Code">
+                    <rect width="29" height="29" fill="#ffffff"></rect>
+                    <path fill="#0a192f" d="M0 0h7v1h-7zM10 0h1v1h-1zM15 0h1v1h-1zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM13 1h3v1h-3zM18 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM14 2h3v1h-3zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h3v1h-3zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h4v1h-4zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM15 5h5v1h-5zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM13 7h3v1h-3zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h3v1h-3zM4 8h5v1h-5zM12 8h2v1h-2zM16 8h7v1h-7zM26 8h1v1h-1zM1 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h2v1h-2zM16 9h1v1h-1zM21 9h2v1h-2zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h4v1h-4zM17 10h1v1h-1zM20 10h2v1h-2zM26 10h3v1h-3zM2 11h4v1h-4zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h2v1h-2zM15 11h4v1h-4zM20 11h2v1h-2zM24 11h1v1h-1zM27 11h1v1h-1zM0 12h3v1h-3zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h2v1h-2zM14 12h4v1h-4zM19 12h4v1h-4zM25 12h1v1h-1zM27 12h2v1h-2zM2 13h2v1h-2zM7 13h1v1h-1zM10 13h2v1h-2zM16 13h1v1h-1zM20 13h4v1h-4zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h2v1h-2zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM18 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM1 15h2v1h-2zM5 15h1v1h-1zM9 15h3v1h-3zM17 15h3v1h-3zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h2v1h-2zM4 16h1v1h-1zM6 16h3v1h-3zM12 16h1v1h-1zM17 16h1v1h-1zM19 16h5v1h-5zM25 16h1v1h-1zM27 16h2v1h-2zM1 17h2v1h-2zM5 17h1v1h-1zM8 17h6v1h-6zM16 17h1v1h-1zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM3 18h5v1h-5zM10 18h3v1h-3zM14 18h1v1h-1zM17 18h1v1h-1zM20 18h2v1h-2zM23 18h1v1h-1zM27 18h2v1h-2zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h2v1h-2zM10 19h1v1h-1zM12 19h4v1h-4zM17 19h1v1h-1zM19 19h4v1h-4zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h3v1h-3zM8 20h2v1h-2zM11 20h1v1h-1zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h5v1h-5zM8 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM16 22h2v1h-2zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h4v1h-4zM17 23h2v1h-2zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM12 24h1v1h-1zM15 24h3v1h-3zM20 24h5v1h-5zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h5v1h-5zM16 25h3v1h-3zM24 25h1v1h-1zM26 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM11 26h2v1h-2zM14 26h1v1h-1zM17 26h4v1h-4zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM12 27h3v1h-3zM16 27h2v1h-2zM19 27h4v1h-4zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h2v1h-2zM14 28h4v1h-4zM19 28h3v1h-3zM23 28h3v1h-3zM27 28h2v1h-2z"></path>
+                </svg>
+            </div>
+
+            <p class="mono cyan" style="font-size: 17px; font-weight: 700; margin: 0 0 12px 0;">
                 Martín Rojas (@Horusint) &middot; linkedin.com/in/rojasmartin &middot; genai.owasp.org
             </p>
 
@@ -155,17 +1290,21 @@
                 <button type="button" id="btn-open-yt-modal" class="btn-yt-track">
                     <i class="fa-brands fa-youtube" style="font-size:16px;"></i> Play Full Music Video (4:24)
                 </button>
-                <a href="https://www.youtube.com/watch?v=MMljfDK0NK4" target="_blank" rel="noopener noreferrer" class="btn-yt-track" style="border-color: var(--cyan); color: #e0f2fe; background: rgba(56, 189, 248, 0.14);">
+                <a href="https://www.youtube.com/watch?v=MMljfDK0NK4" target="_blank" rel="noopener noreferrer" class="btn-yt-track secondary">
                     <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:13px;"></i> Open on YouTube
                 </a>
             </div>
 
             <aside class="notes">
-<!-- ... existing code ... -->
+                <p><strong>[24:30 – 26:45 | SLIDE 18 · CLOSING &amp; Q&amp;A]</strong></p>
+                <p>1) Context is the new attack surface. 2) NHI is the new perimeter. 3) Govern data before it becomes a vector. Scan the QR for the slides, OWASP v2.0, and the full 4-minute song!</p>
+            </aside>
+        </section>
+
     </div>
 </div>
 
-<!-- Modal YouTube para Slide 18 -->
+<!-- Modal YouTube para Slide 18 (MMljfDK0NK4) -->
 <div class="yt-modal-backdrop" id="yt-modal-backdrop" aria-hidden="true">
     <button type="button" class="yt-modal-close" id="btn-close-yt-modal">
         <i class="fa-solid fa-xmark"></i> Close Video
@@ -174,6 +1313,7 @@
         <iframe id="yt-full-frame"
                 src=""
                 title="OWASP GenAI Security Anthem - Official Full Video (4:24)"
+                referrerpolicy="strict-origin-when-cross-origin"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen>
         </iframe>
@@ -184,6 +1324,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.js"></script>
 <script>
     window.addEventListener("DOMContentLoaded", function () {
+        // Initialize Reveal.js with safe fallback
         try {
             var canUseHash = window.location.protocol === "http:" || window.location.protocol === "https:";
             var plugins = (typeof RevealNotes !== "undefined") ? [RevealNotes] : [];
@@ -205,7 +1346,7 @@
             console.error("Reveal.js initialization error:", initErr);
         }
 
-        // Slide 0: Intro 28s MP4
+        // Slide 0: 28s Intro MP4
         var introVideo = document.getElementById("intro-video");
         var videoOverlay = document.getElementById("video-overlay");
 
@@ -222,10 +1363,7 @@
             }
         }
 
-        if (videoOverlay) {
-            videoOverlay.addEventListener("click", playIntroVideo);
-        }
-
+        if (videoOverlay) videoOverlay.addEventListener("click", playIntroVideo);
         if (introVideo) {
             introVideo.addEventListener("play", function () {
                 if (videoOverlay) videoOverlay.classList.add("hidden");
@@ -238,7 +1376,13 @@
         // Slide 10: Palo Alto Video Player ("Relax... calm down now...")
         var paloAltoVideo = document.getElementById("palo-alto-video");
         var btnToggleRelax = document.getElementById("btn-toggle-relax");
-        var iconRelax = document.getElementById("icon-relax");
+
+        function setRelaxButtonState(isPlaying) {
+            if (!btnToggleRelax) return;
+            btnToggleRelax.innerHTML = isPlaying
+                ? '<i class="fa-solid fa-pause"></i> <span>Pause Relax</span>'
+                : '<i class="fa-solid fa-play"></i> <span>Play Relax MP4</span>';
+        }
 
         function togglePaloAltoVideo() {
             if (!paloAltoVideo) return;
@@ -247,16 +1391,14 @@
                 var playPromise = paloAltoVideo.play();
                 if (playPromise && typeof playPromise.then === "function") {
                     playPromise.then(function () {
-                        if (iconRelax) iconRelax.className = "fa-solid fa-pause";
-                        if (btnToggleRelax) btnToggleRelax.textContent = " Pause Relax";
+                        setRelaxButtonState(true);
                     }).catch(function (e) {
-                        console.warn("Autoplay/play blocked:", e);
+                        console.warn("Palo Alto play blocked:", e);
                     });
                 }
             } else {
                 paloAltoVideo.pause();
-                if (iconRelax) iconRelax.className = "fa-solid fa-play";
-                if (btnToggleRelax) btnToggleRelax.textContent = " Play Relax MP4";
+                setRelaxButtonState(false);
             }
         }
 
@@ -264,8 +1406,7 @@
         if (paloAltoVideo) {
             paloAltoVideo.addEventListener("click", togglePaloAltoVideo);
             paloAltoVideo.addEventListener("ended", function () {
-                if (iconRelax) iconRelax.className = "fa-solid fa-play";
-                if (btnToggleRelax) btnToggleRelax.textContent = " Play Relax MP4";
+                setRelaxButtonState(false);
             });
         }
 
@@ -297,14 +1438,58 @@
             });
         }
 
-        // Mobile touch controls
+        // Built-in Speaker Notes Drawer for Mobile/Tablet (no popups, works 100% on Chrome/Safari)
+        var notesDrawer = document.getElementById("notes-drawer");
+        var notesDrawerTitle = document.getElementById("notes-drawer-title");
+        var notesDrawerBody = document.getElementById("notes-drawer-body");
+        var notesTimerEl = document.getElementById("notes-timer");
         var btnTouchNotes = document.getElementById("btn-touch-notes");
+        var btnCloseNotes = document.getElementById("btn-close-notes");
         var btnTouchAction = document.getElementById("btn-touch-action");
 
-        if (btnTouchNotes) {
+        var startTime = Date.now();
+        setInterval(function () {
+            if (!notesTimerEl) return;
+            var elapsed = Math.floor((Date.now() - startTime) / 1000);
+            var mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+            var ss = String(elapsed % 60).padStart(2, "0");
+            notesTimerEl.textContent = mm + ":" + ss;
+        }, 1000);
+
+        function syncNotesDrawer() {
+            if (typeof Reveal === "undefined" || !notesDrawerBody || !notesDrawerTitle) return;
+            var currentSlide = Reveal.getCurrentSlide();
+            var idx = Reveal.getIndices();
+            notesDrawerTitle.textContent = "SPEAKER NOTES · SLIDE " + (idx ? idx.h : 0);
+            var aside = currentSlide ? currentSlide.querySelector("aside.notes") : null;
+            notesDrawerBody.innerHTML = aside ? aside.innerHTML : "<p>No notes on this slide.</p>";
+        }
+
+        function updateTouchAction(indexh) {
+            if (!btnTouchAction) return;
+            if (indexh === 0) {
+                btnTouchAction.innerHTML = '<i class="fa-solid fa-play"></i> Intro 28s';
+            } else if (indexh === 10) {
+                btnTouchAction.innerHTML = '<i class="fa-solid fa-robot"></i> Relax MP4';
+            } else if (indexh === 18) {
+                btnTouchAction.innerHTML = '<i class="fa-brands fa-youtube"></i> Full 4:24';
+            } else {
+                btnTouchAction.innerHTML = '<i class="fa-solid fa-chevron-right"></i> Next';
+            }
+        }
+
+        if (btnTouchNotes && notesDrawer) {
             btnTouchNotes.addEventListener("click", function () {
-                var notesUrl = "https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/speaker-view.html";
-                window.open(notesUrl, "_blank");
+                var isOpen = notesDrawer.classList.toggle("open");
+                notesDrawer.setAttribute("aria-hidden", String(!isOpen));
+                if (isOpen) syncNotesDrawer();
+            });
+        }
+
+        if (btnCloseNotes && notesDrawer) {
+            btnCloseNotes.addEventListener("click", function () {
+                notesDrawer.classList.remove("open");
+                notesDrawer.setAttribute("aria-hidden", "true");
             });
         }
 
@@ -324,39 +1509,37 @@
             });
         }
 
-        // Automatic video pausing & contextual updates
+        // Sync UI & pause videos when changing slides
         if (typeof Reveal !== "undefined") {
+            Reveal.on("ready", function (event) {
+                updateTouchAction(event.indexh);
+                syncNotesDrawer();
+            });
+
             Reveal.on("slidechanged", function (event) {
                 if (introVideo && event.indexh !== 0 && !introVideo.paused) {
                     introVideo.pause();
                 }
                 if (paloAltoVideo && event.indexh !== 10 && !paloAltoVideo.paused) {
                     paloAltoVideo.pause();
-                    if (iconRelax) iconRelax.className = "fa-solid fa-play";
-                    if (btnToggleRelax) btnToggleRelax.textContent = " Play Relax MP4";
+                    setRelaxButtonState(false);
                 }
                 if (event.indexh !== 18) {
                     closeYouTubeModal();
                 }
-
-                if (btnTouchAction) {
-                    if (event.indexh === 0) {
-                        btnTouchAction.innerHTML = '<i class="fa-solid fa-play"></i> Intro 28s';
-                    } else if (event.indexh === 10) {
-                        btnTouchAction.innerHTML = '<i class="fa-solid fa-robot"></i> Relax MP4';
-                    } else if (event.indexh === 18) {
-                        btnTouchAction.innerHTML = '<i class="fa-brands fa-youtube"></i> Full 4:24';
-                    } else {
-                        btnTouchAction.innerHTML = '<i class="fa-solid fa-chevron-right"></i> Next';
-                    }
-                }
+                updateTouchAction(event.indexh);
+                syncNotesDrawer();
             });
         }
 
-        // Keyboard shortcuts: P (Slide 0), R (Slide 10), Escape (Close YouTube modal)
+        // Keyboard shortcuts: P (Slide 0), R (Slide 10), Escape (Close modals)
         document.addEventListener("keydown", function (e) {
             if (e.key === "Escape") {
                 closeYouTubeModal();
+                if (notesDrawer && notesDrawer.classList.contains("open")) {
+                    notesDrawer.classList.remove("open");
+                    notesDrawer.setAttribute("aria-hidden", "true");
+                }
                 return;
             }
             if (typeof Reveal === "undefined") return;
