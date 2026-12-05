@@ -417,99 +417,7 @@
             color: #061326;
         }
 
-        /* Floating Touch Bar for Mobile & Tablet */
-        .mobile-touch-bar {
-            position: fixed;
-            top: 10px;
-            right: 12px;
-            display: inline-flex;
-            gap: 6px;
-            z-index: 60;
-        }
-
-        .touch-action-btn {
-            background: rgba(10, 25, 47, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.55);
-            color: #ffffff;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 12px;
-            font-weight: 700;
-            border-radius: 20px;
-            padding: 6px 12px;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-        }
-
-        .touch-action-btn.notes-btn {
-            border-color: var(--cyan);
-            color: var(--cyan);
-        }
-
-        .touch-action-btn.action-btn {
-            border-color: var(--pink);
-            color: #fbcfe8;
-        }
-
-        /* Built-in Mobile Notes Drawer (works without popups on Chrome/Safari mobile) */
-        .notes-drawer {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            max-height: 48vh;
-            background: rgba(6, 13, 28, 0.96);
-            border-top: 2px solid var(--cyan);
-            z-index: 110;
-            display: none;
-            flex-direction: column;
-            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
-        }
-
-        .notes-drawer.open {
-            display: flex;
-        }
-
-        .notes-drawer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 16px;
-            background: #0d1b33;
-            border-bottom: 1px solid var(--card-border);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--cyan);
-        }
-
-        .notes-drawer-body {
-            padding: 14px 18px 20px;
-            overflow-y: auto;
-            font-size: 15px;
-            line-height: 1.5;
-            color: #e2e8f0;
-        }
-
-        .notes-drawer-body p {
-            margin: 0 0 10px 0;
-        }
-
-        .notes-drawer-close {
-            background: transparent;
-            border: 1px solid var(--pink);
-            color: #fbcfe8;
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            cursor: pointer;
-        }
-
         @media print {
-            .mobile-touch-bar, .notes-drawer { display: none !important; }
             html, body, .reveal-viewport, .reveal .slides section {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -518,26 +426,6 @@
     </style>
 </head>
 <body>
-
-<div class="mobile-touch-bar" id="mobile-touch-bar">
-    <button type="button" class="touch-action-btn notes-btn" id="btn-touch-notes" title="Mostrar notas del orador">
-        <i class="fa-solid fa-file-lines"></i> Notas
-    </button>
-    <button type="button" class="touch-action-btn action-btn" id="btn-touch-action" title="Acción contextual">
-        <i class="fa-solid fa-play"></i> Intro 28s
-    </button>
-</div>
-
-<div class="notes-drawer" id="notes-drawer" aria-hidden="true">
-    <div class="notes-drawer-header">
-        <span id="notes-drawer-title">SPEAKER NOTES · SLIDE 0</span>
-        <div style="display:flex; align-items:center; gap:12px;">
-            <span id="notes-timer" style="color:var(--green);">00:00</span>
-            <button type="button" class="notes-drawer-close" id="btn-close-notes">Cerrar</button>
-        </div>
-    </div>
-    <div class="notes-drawer-body" id="notes-drawer-body"></div>
-</div>
 
 <div class="reveal">
     <div class="slides">
@@ -1582,87 +1470,8 @@
             });
         }
 
-        // Slide 18: Direct YouTube link (avoids iframe embed restrictions)
-        var YT_FULL_URL = "https://youtu.be/MMljfDK0NK4";
-
-        // Built-in Speaker Notes Drawer for Mobile/Tablet (no popups, works 100% on Chrome/Safari)
-        var notesDrawer = document.getElementById("notes-drawer");
-        var notesDrawerTitle = document.getElementById("notes-drawer-title");
-        var notesDrawerBody = document.getElementById("notes-drawer-body");
-        var notesTimerEl = document.getElementById("notes-timer");
-        var btnTouchNotes = document.getElementById("btn-touch-notes");
-        var btnCloseNotes = document.getElementById("btn-close-notes");
-        var btnTouchAction = document.getElementById("btn-touch-action");
-
-        var startTime = Date.now();
-        setInterval(function () {
-            if (!notesTimerEl) return;
-            var elapsed = Math.floor((Date.now() - startTime) / 1000);
-            var mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
-            var ss = String(elapsed % 60).padStart(2, "0");
-            notesTimerEl.textContent = mm + ":" + ss;
-        }, 1000);
-
-        function syncNotesDrawer() {
-            if (typeof Reveal === "undefined" || !notesDrawerBody || !notesDrawerTitle) return;
-            var currentSlide = Reveal.getCurrentSlide();
-            var idx = Reveal.getIndices();
-            notesDrawerTitle.textContent = "SPEAKER NOTES · SLIDE " + (idx ? idx.h : 0);
-            var aside = currentSlide ? currentSlide.querySelector("aside.notes") : null;
-            notesDrawerBody.innerHTML = aside ? aside.innerHTML : "<p>No notes on this slide.</p>";
-        }
-
-        function updateTouchAction(indexh) {
-            if (!btnTouchAction) return;
-            if (indexh === 0) {
-                btnTouchAction.innerHTML = '<i class="fa-solid fa-play"></i> Intro 28s';
-            } else if (indexh === 10) {
-                btnTouchAction.innerHTML = '<i class="fa-solid fa-robot"></i> Relax MP4';
-            } else if (indexh === 18) {
-                btnTouchAction.innerHTML = '<i class="fa-brands fa-youtube"></i> Full 4:24';
-            } else {
-                btnTouchAction.innerHTML = '<i class="fa-solid fa-chevron-right"></i> Next';
-            }
-        }
-
-        if (btnTouchNotes && notesDrawer) {
-            btnTouchNotes.addEventListener("click", function () {
-                var isOpen = notesDrawer.classList.toggle("open");
-                notesDrawer.setAttribute("aria-hidden", String(!isOpen));
-                if (isOpen) syncNotesDrawer();
-            });
-        }
-
-        if (btnCloseNotes && notesDrawer) {
-            btnCloseNotes.addEventListener("click", function () {
-                notesDrawer.classList.remove("open");
-                notesDrawer.setAttribute("aria-hidden", "true");
-            });
-        }
-
-        if (btnTouchAction) {
-            btnTouchAction.addEventListener("click", function () {
-                if (typeof Reveal === "undefined") return;
-                var idx = Reveal.getIndices();
-                if (idx && idx.h === 0) {
-                    playIntroVideo();
-                } else if (idx && idx.h === 10) {
-                    togglePaloAltoVideo();
-                } else if (idx && idx.h === 18) {
-                    window.open(YT_FULL_URL, "_blank", "noopener,noreferrer");
-                } else {
-                    Reveal.next();
-                }
-            });
-        }
-
-        // Sync UI & pause videos when changing slides
+        // Pause videos when changing slides
         if (typeof Reveal !== "undefined") {
-            Reveal.on("ready", function (event) {
-                updateTouchAction(event.indexh);
-                syncNotesDrawer();
-            });
-
             Reveal.on("slidechanged", function (event) {
                 if (introVideo && event.indexh !== 0 && !introVideo.paused) {
                     introVideo.pause();
@@ -1671,20 +1480,11 @@
                     paloAltoVideo.pause();
                     setRelaxButtonState(false);
                 }
-                updateTouchAction(event.indexh);
-                syncNotesDrawer();
             });
         }
 
-        // Keyboard shortcuts: P (Slide 0), R (Slide 10), Escape (Close notes drawer)
+        // Keyboard shortcuts: P (Slide 0), R (Slide 10)
         document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") {
-                if (notesDrawer && notesDrawer.classList.contains("open")) {
-                    notesDrawer.classList.remove("open");
-                    notesDrawer.setAttribute("aria-hidden", "true");
-                }
-                return;
-            }
             if (typeof Reveal === "undefined") return;
             var idx = Reveal.getIndices();
             if ((e.key === "p" || e.key === "P") && idx && idx.h === 0 && introVideo) {
